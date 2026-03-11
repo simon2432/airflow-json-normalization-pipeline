@@ -1,0 +1,1 @@
+-- Schema generado por el pipeline de normalización de JSON

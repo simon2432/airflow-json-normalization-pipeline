@@ -1,0 +1,22 @@
+[
+  {
+    "event_id": "evt_001",
+    "user_id": "u_12",
+    "event_type": "page_view",
+    "timestamp": "2026-03-01T10:15:00Z",
+    "page_url": "/products"
+  },
+  {
+    "event_id": "evt_002",
+    "user_id": "u_8",
+    "event_type": "click",
+    "timestamp": "2026-03-01T11:22:30Z",
+    "element": "add_to_cart_btn"
+  },
+  {
+    "event_id": "evt_003",
+    "user_id": "u_22",
+    "event_type": "purchase",
+    "timestamp": "2026-03-01T14:05:00Z"
+  }
+]

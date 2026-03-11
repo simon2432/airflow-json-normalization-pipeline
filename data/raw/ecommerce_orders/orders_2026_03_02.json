@@ -1,0 +1,60 @@
+[
+  {
+    "order_id": 1004,
+    "customer": {
+      "id": 5,
+      "name": "Pedro Sánchez",
+      "email": "pedro@example.com"
+    },
+    "shipping_address": {
+      "street": "Paso 890",
+      "city": "Rosario",
+      "zip": "S2000"
+    },
+    "payment": {
+      "method": "credit_card",
+      "amount": 1890.00
+    },
+    "items": [
+      {"sku": "G7", "qty": 1, "price": 1200.00},
+      {"sku": "H8", "qty": 2, "price": 345.00}
+    ]
+  },
+  {
+    "order_id": null,
+    "customer": {
+      "id": 99,
+      "name": "Registro inválido"
+    },
+    "payment": {
+      "method": "credit_card",
+      "amount": 0
+    },
+    "items": []
+  },
+  {
+    "order_id": 1006,
+    "customer": {"id": 1, "name": "Test"},
+    "payment": {"method": "cash", "amount": 10},
+    "items": "not_an_array"
+  },
+  {
+    "order_id": 1005,
+    "customer": {
+      "id": 15,
+      "name": "Laura Fernández"
+    },
+    "shipping_address": {
+      "street": "Av. Libertad 55",
+      "city": "Mendoza",
+      "zip": "M5500"
+    },
+    "payment": {
+      "method": "transfer",
+      "amount": 445.75
+    },
+    "items": [
+      {"sku": "I9", "qty": 5, "price": 89.15}
+    ]
+  }
+]

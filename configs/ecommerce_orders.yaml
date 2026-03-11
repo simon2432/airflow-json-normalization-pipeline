@@ -1,0 +1,18 @@
+# Órdenes de e-commerce: customer, shipping_address y payment se aplanan;
+# items se explota en tabla orders_items con parent_id = order_id
+
+source_name: ecommerce_orders
+root_table: orders
+primary_key: order_id
+
+flatten_fields:
+  - customer
+  - shipping_address
+  - payment
+
+explode_fields:
+  - items
+
+output:
+  write_processed_csv: true
+  load_to_sqlite: true

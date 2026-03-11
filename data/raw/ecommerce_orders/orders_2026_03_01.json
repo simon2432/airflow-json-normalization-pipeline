@@ -1,0 +1,59 @@
+[
+  {
+    "order_id": 1001,
+    "customer": {
+      "id": 12,
+      "name": "Ana García",
+      "email": "ana@example.com"
+    },
+    "shipping_address": {
+      "street": "Av. Principal 123",
+      "city": "Buenos Aires",
+      "zip": "C1425"
+    },
+    "payment": {
+      "method": "credit_card",
+      "amount": 250.50
+    },
+    "items": [
+      {"sku": "A1", "qty": 2, "price": 45.00},
+      {"sku": "B2", "qty": 1, "price": 120.00},
+      {"sku": "C3", "qty": 3, "price": 28.50}
+    ]
+  },
+  {
+    "order_id": 1002,
+    "customer": {
+      "id": 8,
+      "name": "Carlos López"
+    },
+    "shipping_address": {
+      "street": "Calle 45 #67",
+      "city": "Córdoba",
+      "zip": "X5000"
+    },
+    "payment": {
+      "method": "debit_card",
+      "amount": 89.99
+    },
+    "items": [
+      {"sku": "D4", "qty": 1, "price": 89.99}
+    ]
+  },
+  {
+    "order_id": 1003,
+    "customer": {
+      "id": 22,
+      "name": "María Ruiz",
+      "email": "maria@example.com"
+    },
+    "payment": {
+      "method": "cash",
+      "amount": 320.00
+    },
+    "items": [
+      {"sku": "E5", "qty": 4, "price": 55.00},
+      {"sku": "F6", "qty": 2, "price": 50.00}
+    ]
+  }
+]

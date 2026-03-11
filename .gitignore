@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+.env
+*.db
+*.sqlite
+*.log
+.idea/
+.vscode/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Airflow
+airflow.cfg
+airflow.db
+webserver_config.py
+logs/
+standalone_admin_password.txt
+*.pid

@@ -1,0 +1,3 @@
+"""
+Validación de datos procesados.
+"""

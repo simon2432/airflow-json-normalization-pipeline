@@ -1,0 +1,12 @@
+# Eventos de usuario: estructura plana, va directo a la tabla events
+
+source_name: user_events
+root_table: events
+primary_key: event_id
+
+flatten_fields: []
+explode_fields: []
+
+output:
+  write_processed_csv: false
+  load_to_sqlite: true
