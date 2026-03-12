@@ -1,4 +1,4 @@
-"""Flatten y explode encadenados según la config."""
+"""Ejecuta flatten y luego explode según la config."""
 
 import logging
 from typing import Any
@@ -14,7 +14,7 @@ def transform(
     records: list[dict[str, Any]],
     config: PipelineConfig,
 ) -> ExplodeResult:
-    """Flatten primero, explode después. Devuelve root_records + child_tables."""
+    """Primero flatten, después explode."""
     logger.info(
         "Transform iniciado: %d registros, flatten=%s, explode=%s",
         len(records),

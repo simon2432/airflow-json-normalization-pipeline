@@ -1,4 +1,4 @@
-"""Carga y valida configs YAML del pipeline."""
+"""Lee y valida los YAML de configuración."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,25 +12,25 @@ class ConfigError(Exception):
 
 
 class ConfigLoadError(ConfigError):
-    """Falló la lectura o el parseo del archivo."""
+    """No se pudo leer o parsear el archivo."""
     pass
 
 
 class ConfigValidationError(ConfigError):
-    """El contenido no cumple el schema esperado."""
+    """El YAML no tiene la forma esperada."""
     pass
 
 
 @dataclass(frozen=True)
 class OutputConfig:
-    """Si escribir CSV intermedio y si cargar a SQLite."""
+    """Opciones: escribir CSV procesado y cargar en SQLite."""
     write_processed_csv: bool = True
     load_to_sqlite: bool = True
 
 
 @dataclass(frozen=True)
 class PipelineConfig:
-    """Source, tabla root, PK, campos a flattenear/explotar y opciones de salida."""
+    """Define la fuente, tabla root, PK y qué flattenear/explotar."""
     source_name: str
     root_table: str
     primary_key: str
@@ -120,7 +120,7 @@ def _raw_to_config(raw: dict[str, Any]) -> PipelineConfig:
 
 
 def validate_config(raw: dict[str, Any]) -> PipelineConfig:
-    """Valida un dict y devuelve PipelineConfig. Lanza ConfigValidationError si falla."""
+    """Valida el dict y lo convierte en PipelineConfig."""
     if not isinstance(raw, dict):
         raise ConfigValidationError(
             f"Se esperaba un dict, se recibió: {type(raw).__name__}"
@@ -129,7 +129,7 @@ def validate_config(raw: dict[str, Any]) -> PipelineConfig:
 
 
 def load_config(config_path: str | Path) -> PipelineConfig:
-    """Lee el YAML, valida y devuelve PipelineConfig."""
+    """Abre el YAML, lo valida y devuelve la config."""
     path = Path(config_path)
     if not path.exists():
         raise ConfigLoadError(f"Archivo no encontrado: {path}")

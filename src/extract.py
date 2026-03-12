@@ -1,4 +1,4 @@
-"""Lee JSONs de una carpeta y los normaliza a lista de registros."""
+"""Lee JSONs de una carpeta y los convierte en lista de registros."""
 
 import json
 import logging
@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 
 def _normalize_to_records(data: object) -> list[dict]:
-    """Dict → [dict]. Lista → solo los elementos que son dict."""
+    """Si viene un dict, lo envuelve en lista. Si es lista, filtra solo dicts."""
     if isinstance(data, dict):
         return [data]
     if isinstance(data, list):
@@ -17,10 +17,7 @@ def _normalize_to_records(data: object) -> list[dict]:
 
 
 def extract_records(raw_dir: str | Path, *, pattern: str = "*.json") -> list[dict]:
-    """
-    Lee los .json de raw_dir y devuelve una lista plana de registros.
-    Acepta archivos con un solo dict o con lista de dicts.
-    """
+    """Lee los JSON del directorio y devuelve todos los registros en una sola lista."""
     path = Path(raw_dir)
     if not path.exists():
         logger.warning("Carpeta no existe: %s", path)

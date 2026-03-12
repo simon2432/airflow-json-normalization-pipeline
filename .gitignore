@@ -18,6 +18,8 @@ build/
 
 # Generado por el pipeline
 data/reports/
+data/processed/
+data/rejected/
 
 # Airflow
 airflow.cfg

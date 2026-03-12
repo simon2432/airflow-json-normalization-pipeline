@@ -1,4 +1,4 @@
-"""Analiza registros y reporta campos, tipos y cuáles faltan en algunos registros."""
+"""Recorre los registros y arma un reporte de schema (campos, tipos, faltantes)."""
 
 import json
 import logging
@@ -23,10 +23,7 @@ def _value_type(value: Any) -> str:
 
 
 def inspect_schema(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """
-    Recorre los registros y arma el schema: para cada campo, tipos vistos,
-    present_count y missing_count. Listo para JSON.
-    """
+    """Arma el schema: campos, tipos, present_count, missing_count."""
     if not records:
         return {"record_count": 0, "fields": {}}
 
@@ -71,7 +68,7 @@ def save_schema_report(
     source_name: str,
     reports_dir: str | Path = "data/reports",
 ) -> Path:
-    """Guarda el report en reports_dir/schema_report_{source}.json. Crea el dir si falta."""
+    """Graba el report como schema_report_{source}.json."""
     path = Path(reports_dir)
     path.mkdir(parents=True, exist_ok=True)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera el schema report para una fuente. Uso: python scripts/generate_schema_report.py [source]."""
+"""Genera schema report. Uso: python scripts/generate_schema_report.py [source]"""
 
 import sys
 from pathlib import Path
@@ -13,7 +13,7 @@ _BASE = Path(__file__).resolve().parent.parent
 
 
 def main(base_dir: Path | None = None, source: str | None = None) -> int:
-    """Extrae JSON, inspecciona schema y guarda report. Devuelve 0 si ok, 1 si error."""
+    """Extrae, inspecciona y guarda. 0=ok, 1=error."""
     base = base_dir or _BASE
     source = source or (sys.argv[1] if len(sys.argv) > 1 else "ecommerce_orders")
     raw_dir = base / "data" / "raw" / source

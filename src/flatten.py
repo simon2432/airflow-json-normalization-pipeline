@@ -1,4 +1,4 @@
-"""Objetos anidados → columnas planas con prefijo (customer → customer_id, customer_name)."""
+"""Aplana objetos anidados en columnas (customer -> customer_id, customer_name)."""
 
 import logging
 from typing import Any
@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 
 
 def _flatten_dict(inner: dict[str, Any], prefix: str) -> dict[str, Any]:
-    """Prefija cada clave del dict (ej. id → customer_id)."""
+    """Le pone prefijo a cada clave (id -> customer_id)."""
     out: dict[str, Any] = {}
     for key, value in inner.items():
         out[f"{prefix}_{key}"] = value
@@ -18,10 +18,7 @@ def flatten_record(
     record: dict[str, Any],
     flatten_fields: tuple[str, ...],
 ) -> dict[str, Any]:
-    """
-    Reemplaza cada campo anidado por columnas planas con prefijo.
-    Si no es dict, lo saca. El original no se modifica.
-    """
+    """Expande los nested en columnas planas. Si no es dict, lo borra. No toca el original."""
     result: dict[str, Any] = dict(record)
 
     for field in flatten_fields:
@@ -39,7 +36,7 @@ def flatten_records(
     records: list[dict[str, Any]],
     flatten_fields: tuple[str, ...],
 ) -> list[dict[str, Any]]:
-    """Aplica flatten_record a cada registro."""
+    """Flatten a todos los registros."""
     if not flatten_fields:
         return [dict(r) for r in records]
 

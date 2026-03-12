@@ -1,4 +1,4 @@
-"""Arrays → filas en tablas hijas, cada una con parent_id. Tabla = {root}_{campo}."""
+"""Convierte arrays en tablas hijas, una fila por elemento, con parent_id."""
 
 import logging
 from dataclasses import dataclass
@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class ExplodeResult:
-    """Raíz sin los arrays + dict de tablas hijas con sus filas."""
+    """Root sin los arrays y las tablas hijas con sus filas."""
 
     root_records: list[dict[str, Any]]
     child_tables: dict[str, list[dict[str, Any]]]
@@ -21,7 +21,7 @@ def explode_field(
     primary_key: str,
     child_table_name: str,
 ) -> ExplodeResult:
-    """Explota un solo array: una fila por elemento, con parent_id. Omite elementos no-dict."""
+    """Toma un array y arma una fila por elemento. Los que no son dict se saltean."""
     root_records: list[dict[str, Any]] = []
     child_rows: list[dict[str, Any]] = []
 
@@ -57,7 +57,7 @@ def explode_all_fields(
     primary_key: str,
     root_table: str,
 ) -> ExplodeResult:
-    """Explota varios arrays. Cada tabla hija se llama {root_table}_{campo}."""
+    """Explota todos los arrays. Nombra las tablas como root_table_campo."""
     if not explode_fields:
         return ExplodeResult(
             root_records=[dict(r) for r in records],

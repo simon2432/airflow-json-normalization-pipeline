@@ -12,5 +12,4 @@ if str(_project_root) not in sys.path:
 
 @pytest.fixture
 def data_dir() -> Path:
-    """Ruta a data/ del proyecto."""
     return _project_root / "data"
