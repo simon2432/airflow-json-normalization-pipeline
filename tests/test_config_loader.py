@@ -1,6 +1,4 @@
-"""
-Tests para config_loader.
-"""
+"""Tests de config_loader."""
 
 import tempfile
 from pathlib import Path
@@ -17,10 +15,6 @@ from src.config_loader import (
 )
 
 
-# -----------------------------------------------------------------------------
-# load_config — archivo existente y válido
-# -----------------------------------------------------------------------------
-
 def test_load_config_ecommerce_orders():
     """Carga la config de ecommerce y verifica estructura."""
     config = load_config("configs/ecommerce_orders.yaml")
@@ -32,7 +26,6 @@ def test_load_config_ecommerce_orders():
     assert config.explode_fields == ("items",)
     assert config.output.write_processed_csv is True
     assert config.output.load_to_sqlite is True
-    assert config.child_table_prefix == "orders_"
 
 
 def test_load_config_user_events():
@@ -46,10 +39,6 @@ def test_load_config_user_events():
     assert config.output.write_processed_csv is False
     assert config.output.load_to_sqlite is True
 
-
-# -----------------------------------------------------------------------------
-# load_config — errores de carga
-# -----------------------------------------------------------------------------
 
 def test_load_config_file_not_found():
     """Archivo inexistente lanza ConfigLoadError."""
@@ -68,10 +57,6 @@ def test_load_config_invalid_yaml():
     finally:
         Path(path).unlink(missing_ok=True)
 
-
-# -----------------------------------------------------------------------------
-# load_config — errores de validación
-# -----------------------------------------------------------------------------
 
 def test_load_config_missing_required():
     """Falta source_name."""

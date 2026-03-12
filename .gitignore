@@ -16,6 +16,9 @@ dist/
 build/
 .pytest_cache/
 
+# Generado por el pipeline
+data/reports/
+
 # Airflow
 airflow.cfg
 airflow.db

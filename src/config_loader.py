@@ -1,4 +1,4 @@
-"""Carga y valida configs YAML. Lee el archivo, valida campos y tipos, devuelve PipelineConfig listo para usar."""
+"""Carga y valida configs YAML del pipeline."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -7,42 +7,30 @@ from typing import Any
 import yaml
 
 
-# -----------------------------------------------------------------------------
-# Excepciones personalizadas
-# -----------------------------------------------------------------------------
-
 class ConfigError(Exception):
-    """Error base para problemas de configuración."""
-
     pass
 
 
 class ConfigLoadError(ConfigError):
-    """Error al cargar o parsear el archivo de configuración."""
-
+    """Falló la lectura o el parseo del archivo."""
     pass
 
 
 class ConfigValidationError(ConfigError):
-    """Error cuando la configuración no cumple el schema esperado."""
-
+    """El contenido no cumple el schema esperado."""
     pass
 
 
-# -----------------------------------------------------------------------------
-# Schema de configuración (dataclass)
-# -----------------------------------------------------------------------------
-
 @dataclass(frozen=True)
 class OutputConfig:
-    """Opciones de salida: si escribir CSV intermedio y si cargar a SQLite."""
+    """Si escribir CSV intermedio y si cargar a SQLite."""
     write_processed_csv: bool = True
     load_to_sqlite: bool = True
 
 
 @dataclass(frozen=True)
 class PipelineConfig:
-    """Configuración del pipeline: source, tabla root, PK, qué flattenear, qué explotar, opciones de salida."""
+    """Source, tabla root, PK, campos a flattenear/explotar y opciones de salida."""
     source_name: str
     root_table: str
     primary_key: str
@@ -50,22 +38,12 @@ class PipelineConfig:
     explode_fields: tuple[str, ...]
     output: OutputConfig
 
-    @property
-    def child_table_prefix(self) -> str:
-        """Prefijo para nombres de tablas hijas: root_table + '_'."""
-        return f"{self.root_table}_"
-
-
-# -----------------------------------------------------------------------------
-# Validación
-# -----------------------------------------------------------------------------
 
 _REQUIRED_KEYS = ("source_name", "root_table", "primary_key")
 _LIST_KEYS = ("flatten_fields", "explode_fields")
 
 
 def _validate_required(raw: dict[str, Any]) -> None:
-    """Verifica que existan las claves obligatorias."""
     missing = [k for k in _REQUIRED_KEYS if k not in raw]
     if missing:
         raise ConfigValidationError(
@@ -74,7 +52,6 @@ def _validate_required(raw: dict[str, Any]) -> None:
 
 
 def _validate_types(raw: dict[str, Any]) -> None:
-    """Verifica que los campos tengan los tipos correctos."""
     for key in _REQUIRED_KEYS:
         val = raw.get(key)
         if not isinstance(val, str):
@@ -98,7 +75,6 @@ def _validate_types(raw: dict[str, Any]) -> None:
 
 
 def _parse_output(raw: dict[str, Any]) -> OutputConfig:
-    """Parsea y valida la sección output con valores por defecto."""
     out = raw.get("output")
     if out is None:
         return OutputConfig()
@@ -128,7 +104,6 @@ def _parse_output(raw: dict[str, Any]) -> OutputConfig:
 
 
 def _raw_to_config(raw: dict[str, Any]) -> PipelineConfig:
-    """Convierte un dict crudo en PipelineConfig validado."""
     _validate_required(raw)
     _validate_types(raw)
 
@@ -144,12 +119,8 @@ def _raw_to_config(raw: dict[str, Any]) -> PipelineConfig:
     )
 
 
-# -----------------------------------------------------------------------------
-# API pública
-# -----------------------------------------------------------------------------
-
 def validate_config(raw: dict[str, Any]) -> PipelineConfig:
-    """Valida un dict (ej. parseado de YAML) y devuelve PipelineConfig. Lanza ConfigValidationError si algo falla."""
+    """Valida un dict y devuelve PipelineConfig. Lanza ConfigValidationError si falla."""
     if not isinstance(raw, dict):
         raise ConfigValidationError(
             f"Se esperaba un dict, se recibió: {type(raw).__name__}"
@@ -158,7 +129,7 @@ def validate_config(raw: dict[str, Any]) -> PipelineConfig:
 
 
 def load_config(config_path: str | Path) -> PipelineConfig:
-    """Lee un YAML, valida y devuelve PipelineConfig. ConfigLoadError si el archivo falla, ConfigValidationError si el contenido es inválido."""
+    """Lee el YAML, valida y devuelve PipelineConfig."""
     path = Path(config_path)
     if not path.exists():
         raise ConfigLoadError(f"Archivo no encontrado: {path}")

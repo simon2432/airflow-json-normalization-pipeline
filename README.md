@@ -18,7 +18,13 @@ Todo esto se define en archivos YAML: `source_name`, `primary_key`, qué campos 
 - ✅ Config loader (carga y valida YAML)
 - ✅ Datos demo (ecommerce_orders, user_events)
 - ✅ Setup con WSL2 + Airflow standalone
-- 🔲 Extract, flatten, explode, validate, load (próximas fases)
+- ✅ Extract (listar, leer, normalizar JSON)
+- ✅ Schema inspector (análisis y reporte de schema)
+- ✅ Flatten (objetos anidados → columnas planas)
+- ✅ Explode (arrays → tablas hijas con parent_id)
+- ✅ Transform (orquestación flatten + explode)
+- 🔲 Validate (verificar PK, unicidad)
+- 🔲 Load (carga a SQLite, CSV)
 - 🔲 DAG completo con todas las tareas
 
 ## Estructura
@@ -57,7 +63,7 @@ Luego abrir http://localhost:8080 (usuario `admin`, contraseña `admin`).
 
 ```bash
 source .venv/bin/activate
-pytest tests/test_config_loader.py -v
+pytest -v
 ```
 
 ## Documentación
