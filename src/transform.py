@@ -1,4 +1,4 @@
-"""Ejecuta flatten y luego explode según la config."""
+"""Run flatten then explode according to config."""
 
 import logging
 from typing import Any
@@ -14,9 +14,9 @@ def transform(
     records: list[dict[str, Any]],
     config: PipelineConfig,
 ) -> ExplodeResult:
-    """Primero flatten, después explode."""
+    """Apply flattening first, then explode configured arrays."""
     logger.info(
-        "Transform iniciado: %d registros, flatten=%s, explode=%s",
+        "Transform started: %d records, flatten=%s, explode=%s",
         len(records),
         config.flatten_fields,
         config.explode_fields,
@@ -31,7 +31,7 @@ def transform(
     )
 
     logger.info(
-        "Transform completo: %d filas raíz, %d tablas hijas",
+        "Transform complete: %d root rows, %d child tables",
         len(result.root_records),
         len(result.child_tables),
     )

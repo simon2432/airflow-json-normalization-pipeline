@@ -1,4 +1,4 @@
-"""Tests de schema_inspector."""
+"""Tests for schema_inspector."""
 
 import json
 from pathlib import Path
@@ -9,13 +9,13 @@ from src.schema_inspector import inspect_schema, save_schema_report
 
 
 def test_inspect_schema_empty():
-    """Lista vacía devuelve record_count 0 y fields vacío."""
+    """Empty list returns record_count=0 and empty fields."""
     report = inspect_schema([])
     assert report == {"record_count": 0, "fields": {}}
 
 
 def test_inspect_schema_single_record():
-    """Un registro: detecta keys y tipos."""
+    """Single record reports expected keys and inferred types."""
     records = [{"order_id": 1001, "customer": {"id": 12}, "items": [{"sku": "A1"}]}]
     report = inspect_schema(records)
     assert report["record_count"] == 1
@@ -28,7 +28,7 @@ def test_inspect_schema_single_record():
 
 
 def test_inspect_schema_missing_fields():
-    """Campo que falta en algunos registros tiene missing_count > 0."""
+    """Fields missing in some records increase missing_count."""
     records = [
         {"id": 1, "name": "a"},
         {"id": 2},
@@ -41,7 +41,7 @@ def test_inspect_schema_missing_fields():
 
 
 def test_inspect_schema_multiple_types():
-    """Campo con distintos tipos en distintos registros lista todos."""
+    """Mixed field types are all listed in the schema profile."""
     records = [
         {"x": 1},
         {"x": "hello"},
@@ -52,14 +52,14 @@ def test_inspect_schema_multiple_types():
 
 
 def test_inspect_schema_null_values():
-    """Valor None se reporta como tipo null."""
+    """None values are reported as null type."""
     records = [{"optional": None}]
     report = inspect_schema(records)
     assert report["fields"]["optional"]["types"] == ["null"]
 
 
 def test_save_schema_report_creates_file(tmp_path):
-    """Guarda el JSON en la ruta correcta."""
+    """Schema report JSON is written to the expected path."""
     report = {"record_count": 2, "fields": {"id": {"types": ["int"], "present_count": 2, "missing_count": 0}}}
     out = save_schema_report(report, "test_source", reports_dir=tmp_path)
     assert out == tmp_path / "schema_report_test_source.json"
@@ -69,14 +69,14 @@ def test_save_schema_report_creates_file(tmp_path):
 
 
 def test_save_schema_report_creates_dir(tmp_path):
-    """Crea el directorio reports si no existe."""
+    """Reports directory is created when missing."""
     reports_sub = tmp_path / "reports" / "nested"
     save_schema_report({"record_count": 0, "fields": {}}, "x", reports_dir=reports_sub)
     assert (reports_sub / "schema_report_x.json").exists()
 
 
 def test_inspect_extract_ecommerce(data_dir):
-    """Pipeline extract → inspect con datos reales."""
+    """Extract + inspect integration using real ecommerce sample data."""
     from src.extract import extract_records
 
     raw_dir = data_dir / "raw" / "ecommerce_orders"

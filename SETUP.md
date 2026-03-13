@@ -1,180 +1,174 @@
-# Setup
+# Detailed Setup
 
-Este proyecto corre en **WSL2 + Ubuntu**. Airflow no anda en Windows nativo porque usa módulos Unix (`pwd`, etc.). Si ya tenés WSL con Ubuntu, el setup es bastante directo.
-
----
-
-## Resumen del setup
-
-| Paso | Acción                                                                                         |
-| ---- | ---------------------------------------------------------------------------------------------- |
-| 1    | Instalamos Python 3.12 (Airflow 2.10 no es compatible con Python 3.13)                         |
-| 2    | Usamos WSL2 con Ubuntu (Airflow falla en PowerShell por módulos Unix)                          |
-| 3    | Instalamos `python3`, `pip` y `venv` en Ubuntu                                                 |
-| 4    | Creamos un venv con Python 3.12                                                                |
-| 5    | Instalamos `apache-airflow`, `PyYAML`, `pytest`                                                |
-| 6    | Configuramos variables de entorno (`AIRFLOW_HOME`, `SequentialExecutor`, `XCOM_BACKEND`, etc.) |
-| 7    | Corregimos line endings del script `set_env.sh` (CRLF → LF) para WSL                           |
-| 8    | Inicializamos la DB de Airflow y creamos el usuario `admin`                                    |
-| 9    | Ejecutamos `airflow standalone` y accedimos a `http://localhost:8080`                          |
+This project is intended to run on **WSL2 + Ubuntu**.  
+Apache Airflow is not supported on native Windows.
 
 ---
 
-## Primera vez — Setup completo
+## Setup Summary
 
-> **Requisitos:** Windows con WSL2. Python 3.10, 3.11 o 3.12 (evitar 3.13).
+| Step | Action                                                      |
+| ---- | ----------------------------------------------------------- |
+| 1    | Use Python 3.10, 3.11, or 3.12 (avoid 3.13 for Airflow 2.x) |
+| 2    | Use WSL2 + Ubuntu for runtime                               |
+| 3    | Install `python3`, `pip`, and `venv`                        |
+| 4    | Create virtual environment and install dependencies         |
+| 5    | Load Airflow environment variables (`scripts/set_env.sh`)   |
+| 6    | Initialize Airflow DB and create admin user                 |
+| 7    | Run `airflow standalone` and open UI                        |
 
-### 1. Verificar WSL2
+---
 
-En **PowerShell**:
+## First-Time Setup
+
+> Requirement: Windows + WSL2 + Ubuntu.
+
+### 1) Verify WSL2
+
+Run in PowerShell:
 
 ```powershell
 wsl --version
 wsl -l -v
 ```
 
-Si Ubuntu aparece como WSL1: `wsl --set-version Ubuntu 2`
-
-### 2. Limpiar archivos previos (opcional)
-
-Si tenés restos de intentos anteriores en PowerShell:
+If Ubuntu is still on WSL1:
 
 ```powershell
-cd C:\ruta\a\tu\proyecto\airflow-json-normalization-pipeline
-Remove-Item -Recurse -Force .venv -ErrorAction SilentlyContinue
-Remove-Item airflow.db -ErrorAction SilentlyContinue
-Remove-Item airflow.cfg -ErrorAction SilentlyContinue
-Remove-Item -Recurse -Force logs -ErrorAction SilentlyContinue
-Remove-Item webserver_config.py -ErrorAction SilentlyContinue
-Remove-Item standalone_admin_password.txt -ErrorAction SilentlyContinue
+wsl --set-version Ubuntu 2
 ```
 
-### 3. Abrir Ubuntu e instalar Python (solo la primera vez)
-
-Abrí **Ubuntu** desde el menú inicio de Windows.
+### 2) Install Python in Ubuntu
 
 ```bash
 sudo apt update
 sudo apt install -y python3 python3-pip python3-venv
 ```
 
-### 4. Ir al proyecto y crear el venv
-
-> En WSL, `C:\` se accede como `/mnt/c/`. Si clonaste en otra ubicación, ajustá la ruta.
+### 3) Create virtual environment
 
 ```bash
-cd /mnt/c/ruta/a/tu/proyecto/airflow-json-normalization-pipeline
-```
-
-```bash
+cd /mnt/c/path/to/airflow-json-normalization-pipeline
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 5. Instalar dependencias
+### 4) Install dependencies
 
 ```bash
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-(La instalación de Airflow puede tardar varios minutos.)
+### 5) Fix line endings (if needed)
 
-### 6. Corregir line endings del script (si es necesario)
-
-Si al ejecutar `source scripts/set_env.sh` ves errores como `: command not found` o `\r` en rutas:
+If `source scripts/set_env.sh` fails with `\r`-style errors:
 
 ```bash
 sed -i 's/\r$//' scripts/set_env.sh
 ```
 
-### 7. Cargar variables de entorno
+### 6) Load environment variables
 
 ```bash
 source scripts/set_env.sh
 ```
 
-### 8. Inicializar Airflow (solo la primera vez)
+### 7) Initialize Airflow (first run only)
 
 ```bash
 airflow db init
 airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@localhost
 ```
 
-### 9. Ejecutar Airflow
+### 8) Start Airflow
 
 ```bash
 airflow standalone
 ```
 
-### 10. Acceder a la UI
+Open [http://localhost:8080](http://localhost:8080) with:
 
-Abrí en el navegador de Windows: **http://localhost:8080**
-
-- Usuario: `admin`
-- Contraseña: `admin`
-
-Para detener Airflow: `Ctrl+C` en la terminal de Ubuntu.
+- user: `admin`
+- password: `admin`
 
 ---
 
-## Cada vez que volvés al proyecto
-
-Solo necesitás estos pasos:
-
-1. **Abrir Ubuntu** (menú inicio de Windows)
-2. **Ir al proyecto, activar venv y cargar variables:**
+## Daily Workflow
 
 ```bash
-cd /ruta/a/airflow-json-normalization-pipeline
+cd /mnt/c/path/to/airflow-json-normalization-pipeline
 source .venv/bin/activate
 source scripts/set_env.sh
-```
-
-3. **Levantar Airflow:**
-
-```bash
 airflow standalone
 ```
 
-4. **Abrir** http://localhost:8080 en el navegador
+---
 
-5. **Para detener:** `Ctrl+C` en la terminal
+## Smoke Test (Quickstart)
+
+Use this to validate the repository with the included sample source.
+
+### Sample source
+
+- **Input folder:** `data/raw/ecommerce_orders/`
+- **Config file:** `configs/ecommerce_orders.yaml`
+
+### Run locally (without Airflow)
+
+```bash
+cd /mnt/c/path/to/airflow-json-normalization-pipeline
+source .venv/bin/activate
+python scripts/run_pipeline.py configs/ecommerce_orders.yaml
+python scripts/check_db.py
+```
+
+### Expected outputs
+
+- Root table: `orders`
+- Child table: `orders_items`
+- SQLite DB file: `sql/normalized.db`
+- Schema report: `data/reports/schema_report_ecommerce_orders.json`
+- Run report: `data/reports/run_report_ecommerce_orders.json`
+- Rejected rows (if any): `data/rejected/ecommerce_orders/rejected.json`
 
 ---
 
-## Variables de entorno (scripts incluidos)
+## Run Tests
 
-El script `scripts/set_env.sh` configura:
+```bash
+cd /mnt/c/path/to/airflow-json-normalization-pipeline
+source .venv/bin/activate
+pytest -q
+```
 
-| Variable                       | Valor                          | Propósito                             |
-| ------------------------------ | ------------------------------ | ------------------------------------- |
-| `AIRFLOW_HOME`                 | Raíz del proyecto              | Donde Airflow guarda DB, config, logs |
-| `AIRFLOW__CORE__DAGS_FOLDER`   | `$AIRFLOW_HOME/dags`           | Carpeta de DAGs                       |
-| `AIRFLOW__CORE__LOAD_EXAMPLES` | `False`                        | No cargar DAGs de ejemplo             |
-| `AIRFLOW__CORE__EXECUTOR`      | `SequentialExecutor`           | Requerido para SQLite                 |
-| `AIRFLOW__CORE__XCOM_BACKEND`  | `airflow.models.xcom.BaseXCom` | Evita errores con Airflow 3.x         |
-| `PYTHONPATH`                   | Raíz del proyecto              | Para que el DAG importe `src`         |
+Expected result in a healthy workspace: all tests pass.
+
+---
+
+## Environment Variables
+
+`scripts/set_env.sh` sets:
+
+| Variable                       | Typical value                  | Purpose                         |
+| ------------------------------ | ------------------------------ | ------------------------------- |
+| `AIRFLOW_HOME`                 | project root                   | Airflow home (DB, logs, config) |
+| `AIRFLOW__CORE__DAGS_FOLDER`   | `$AIRFLOW_HOME/dags`           | DAG folder                      |
+| `AIRFLOW__CORE__LOAD_EXAMPLES` | `False`                        | Disable Airflow demo DAGs       |
+| `AIRFLOW__CORE__EXECUTOR`      | `SequentialExecutor`           | SQLite-compatible executor      |
+| `AIRFLOW__CORE__XCOM_BACKEND`  | `airflow.models.xcom.BaseXCom` | Stable local XCom backend       |
+| `PYTHONPATH`                   | project root                   | Enables DAG imports from `src`  |
 
 ---
 
 ## Troubleshooting
 
-| Problema                                                   | Solución                                                                        |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `: command not found` al hacer `source scripts/set_env.sh` | Ejecutá: `sed -i 's/\r$//' scripts/set_env.sh` (line endings Windows)           |
-| `ModuleNotFoundError: fcntl` / `pwd`                       | Estás en PowerShell en vez de WSL. Usá Ubuntu.                                  |
-| `airflow standalone` falla en Windows                      | Airflow no soporta Windows nativo. Usá WSL2.                                    |
-| `BaseXCom is not a subclass of BaseXCom`                   | Python 3.13 no es compatible. Usá Python 3.10, 3.11 o 3.12.                     |
-| `cannot use SQLite with LocalExecutor`                     | Ejecutá `source scripts/set_env.sh` antes (define SequentialExecutor).          |
-| El DAG no aparece en la UI                                 | Esperá 30 s o más; el scheduler escanea periódicamente.                         |
-| Puerto 8080 ocupado                                        | `export AIRFLOW__WEBSERVER__WEB_SERVER_PORT=8081` antes de `airflow standalone` |
-
----
-
-## Rutas en WSL
-
-Las unidades de Windows se montan en `/mnt/<letra>/`:
-
-- `C:\Users\fulanito\proyectos\airflow-pipeline` → `/mnt/c/Users/fulanito/proyectos/airflow-pipeline`
-- `D:\repos\airflow-pipeline` → `/mnt/d/repos/airflow-pipeline`
+| Issue                                           | Fix                                                                        |
+| ----------------------------------------------- | -------------------------------------------------------------------------- |
+| `: command not found` after `source set_env.sh` | Run `sed -i 's/\r$//' scripts/set_env.sh`                                  |
+| `ModuleNotFoundError: fcntl` / `pwd`            | You are in PowerShell; switch to Ubuntu (WSL)                              |
+| `airflow standalone` fails on Windows           | Airflow requires Linux/WSL                                                 |
+| `BaseXCom is not a subclass of BaseXCom`        | Use Python 3.10-3.12                                                       |
+| `cannot use SQLite with LocalExecutor`          | Run `source scripts/set_env.sh` before starting Airflow                    |
+| DAG not visible in UI                           | Wait for scheduler refresh (usually up to 30 seconds)                      |
+| Port 8080 already in use                        | Set `AIRFLOW__WEBSERVER__WEB_SERVER_PORT=8081` before `airflow standalone` |

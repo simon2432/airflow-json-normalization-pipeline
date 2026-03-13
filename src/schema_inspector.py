@@ -1,4 +1,4 @@
-"""Recorre los registros y arma un reporte de schema (campos, tipos, faltantes)."""
+"""Inspect records and build a schema profile report."""
 
 import json
 import logging
@@ -23,7 +23,7 @@ def _value_type(value: Any) -> str:
 
 
 def inspect_schema(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """Arma el schema: campos, tipos, present_count, missing_count."""
+    """Build schema summary with fields, types, present_count, and missing_count."""
     if not records:
         return {"record_count": 0, "fields": {}}
 
@@ -56,7 +56,7 @@ def inspect_schema(records: list[dict[str, Any]]) -> dict[str, Any]:
         "fields": out_fields,
     }
     logger.info(
-        "Schema inspeccionado: %d registros, %d campos",
+        "Schema inspected: %d records, %d fields",
         total,
         len(out_fields),
     )
@@ -68,7 +68,7 @@ def save_schema_report(
     source_name: str,
     reports_dir: str | Path = "data/reports",
 ) -> Path:
-    """Graba el report como schema_report_{source}.json."""
+    """Save schema profile to `schema_report_{source}.json`."""
     path = Path(reports_dir)
     path.mkdir(parents=True, exist_ok=True)
 
@@ -78,5 +78,5 @@ def save_schema_report(
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
 
-    logger.info("Schema report guardado: %s", filepath)
+    logger.info("Schema report saved: %s", filepath)
     return filepath

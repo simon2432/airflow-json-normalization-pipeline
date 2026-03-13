@@ -1,4 +1,4 @@
-"""Lee JSONs de una carpeta y los convierte en lista de registros."""
+"""Read JSON files from a folder and normalize them into records."""
 
 import json
 import logging
@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 
 def _normalize_to_records(data: object) -> list[dict]:
-    """Si viene un dict, lo envuelve en lista. Si es lista, filtra solo dicts."""
+    """Wrap a dict in a list, or filter dicts when input is a list."""
     if isinstance(data, dict):
         return [data]
     if isinstance(data, list):
@@ -17,14 +17,14 @@ def _normalize_to_records(data: object) -> list[dict]:
 
 
 def extract_records(raw_dir: str | Path, *, pattern: str = "*.json") -> list[dict]:
-    """Lee los JSON del directorio y devuelve todos los registros en una sola lista."""
+    """Read all JSON files in a directory and return a flat list of records."""
     path = Path(raw_dir)
     if not path.exists():
-        logger.warning("Carpeta no existe: %s", path)
+        logger.warning("Directory does not exist: %s", path)
         return []
 
     files = sorted(path.glob(pattern))
-    logger.info("Archivos encontrados: %d en %s", len(files), path)
+    logger.info("Files found: %d in %s", len(files), path)
 
     records: list[dict] = []
     files_read = 0
@@ -37,12 +37,12 @@ def extract_records(raw_dir: str | Path, *, pattern: str = "*.json") -> list[dic
             records.extend(chunk)
             files_read += 1
         except json.JSONDecodeError as e:
-            logger.error("Error parseando %s: %s", filepath.name, e)
+            logger.error("Failed to parse %s: %s", filepath.name, e)
         except OSError as e:
-            logger.error("Error leyendo %s: %s", filepath.name, e)
+            logger.error("Failed to read %s: %s", filepath.name, e)
 
     logger.info(
-        "Lectura completa: %d archivos leídos, %d registros extraídos",
+        "Read complete: %d files processed, %d records extracted",
         files_read,
         len(records),
     )

@@ -1,4 +1,4 @@
-"""Escribe root y child tables en CSV (data/processed/)."""
+"""Write root and child tables to CSV files (data/processed/)."""
 
 import csv
 import logging
@@ -16,7 +16,7 @@ def write_processed_csv(
     source_name: str,
     output_dir: str | Path = "data/processed",
 ) -> list[Path]:
-    """Graba root y child tables como CSV en output_dir/source_name/."""
+    """Write root and child tables as CSV under output_dir/source_name/."""
     base = Path(output_dir) / source_name
     base.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
@@ -32,12 +32,12 @@ def write_processed_csv(
             _write_csv(path, rows)
             written.append(path)
 
-    logger.info("CSV escritos: %s", [str(p) for p in written])
+    logger.info("CSV files written: %s", [str(p) for p in written])
     return written
 
 
 def _write_csv(filepath: Path, rows: list[dict[str, Any]]) -> None:
-    """Dicts a CSV, headers desde las claves del primer registro."""
+    """Write dictionaries to CSV using the first row keys as base headers."""
     if not rows:
         return
     fieldnames = list(rows[0].keys())

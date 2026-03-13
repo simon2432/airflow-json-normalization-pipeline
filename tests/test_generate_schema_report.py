@@ -1,4 +1,4 @@
-"""Tests para el script generate_schema_report."""
+"""Tests for generate_schema_report script."""
 
 import importlib.util
 import json
@@ -10,7 +10,7 @@ _PROJECT = Path(__file__).resolve().parent.parent
 
 
 def test_generate_schema_report_creates_file(tmp_path):
-    """El script genera el JSON en data/reports/."""
+    """Script writes schema report JSON in data/reports/."""
     raw_dir = tmp_path / "data" / "raw" / "testsource"
     raw_dir.mkdir(parents=True)
     (raw_dir / "sample.json").write_text('[{"id": 1, "name": "a"}, {"id": 2}]')
@@ -34,7 +34,7 @@ def test_generate_schema_report_creates_file(tmp_path):
 
 
 def test_generate_schema_report_missing_dir_returns_1(tmp_path):
-    """Si la carpeta raw no existe, sale con código 1."""
+    """When raw source directory is missing, script exits with code 1."""
     spec = importlib.util.spec_from_file_location(
         "gen_report",
         _PROJECT / "scripts" / "generate_schema_report.py",
@@ -42,5 +42,5 @@ def test_generate_schema_report_missing_dir_returns_1(tmp_path):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 
-    exit_code = mod.main(base_dir=tmp_path, source="no_existe")
+    exit_code = mod.main(base_dir=tmp_path, source="missing_source")
     assert exit_code == 1

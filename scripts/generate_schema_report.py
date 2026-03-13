@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera schema report. Uso: python scripts/generate_schema_report.py [source]"""
+"""Generate a schema report. Usage: python scripts/generate_schema_report.py [source]"""
 
 import sys
 from pathlib import Path
@@ -13,18 +13,18 @@ _BASE = Path(__file__).resolve().parent.parent
 
 
 def main(base_dir: Path | None = None, source: str | None = None) -> int:
-    """Extrae, inspecciona y guarda. 0=ok, 1=error."""
+    """Extract records, inspect schema, and save report. Returns 0 on success."""
     base = base_dir or _BASE
     source = source or (sys.argv[1] if len(sys.argv) > 1 else "ecommerce_orders")
     raw_dir = base / "data" / "raw" / source
     if not raw_dir.exists():
-        print(f"Error: {raw_dir} no existe")
+        print(f"Error: {raw_dir} does not exist")
         return 1
     records = extract_records(raw_dir)
     report = inspect_schema(records)
     path = save_schema_report(report, source, reports_dir=base / "data" / "reports")
-    print(f"Schema report guardado: {path}")
-    print(f"  {report['record_count']} registros, {len(report['fields'])} campos")
+    print(f"Schema report saved: {path}")
+    print(f"  {report['record_count']} records, {len(report['fields'])} fields")
     return 0
 
 

@@ -1,4 +1,4 @@
-"""Pytest: añade la raíz al PYTHONPATH para importar src."""
+"""Pytest setup: add project root to PYTHONPATH for `src` imports."""
 
 import sys
 from pathlib import Path

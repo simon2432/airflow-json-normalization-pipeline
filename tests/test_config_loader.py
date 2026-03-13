@@ -1,4 +1,4 @@
-"""Tests de config_loader."""
+"""Tests for config_loader."""
 
 import tempfile
 from pathlib import Path
@@ -16,7 +16,7 @@ from src.config_loader import (
 
 
 def test_load_config_ecommerce_orders():
-    """Carga la config de ecommerce y verifica estructura."""
+    """Load ecommerce config and validate core fields."""
     config = load_config("configs/ecommerce_orders.yaml")
     assert isinstance(config, PipelineConfig)
     assert config.source_name == "ecommerce_orders"
@@ -28,38 +28,50 @@ def test_load_config_ecommerce_orders():
     assert config.output.load_to_sqlite is True
 
 
-def test_load_config_user_events():
-    """Carga la config de user_events sin flatten ni explode."""
-    config = load_config("configs/user_events.yaml")
-    assert config.source_name == "user_events"
-    assert config.root_table == "events"
-    assert config.primary_key == "event_id"
-    assert config.flatten_fields == ()
-    assert config.explode_fields == ()
-    assert config.output.write_processed_csv is False
-    assert config.output.load_to_sqlite is True
+def test_load_config_without_optional_lists():
+    """Optional flatten/explode fields default to empty tuples."""
+    with tempfile.NamedTemporaryFile(suffix=".yaml", delete=False) as f:
+        f.write(
+            b"""
+source_name: test_source
+root_table: events
+primary_key: event_id
+"""
+        )
+        path = f.name
+    try:
+        config = load_config(path)
+        assert config.source_name == "test_source"
+        assert config.root_table == "events"
+        assert config.primary_key == "event_id"
+        assert config.flatten_fields == ()
+        assert config.explode_fields == ()
+        assert config.output.write_processed_csv is True
+        assert config.output.load_to_sqlite is True
+    finally:
+        Path(path).unlink(missing_ok=True)
 
 
 def test_load_config_file_not_found():
-    """Archivo inexistente lanza ConfigLoadError."""
-    with pytest.raises(ConfigLoadError, match="no encontrado"):
+    """Missing config file raises ConfigLoadError."""
+    with pytest.raises(ConfigLoadError, match="File not found"):
         load_config("configs/no_existe.yaml")
 
 
 def test_load_config_invalid_yaml():
-    """YAML inválido lanza ConfigLoadError."""
+    """Invalid YAML raises ConfigLoadError."""
     with tempfile.NamedTemporaryFile(suffix=".yaml", delete=False) as f:
         f.write(b"invalid: yaml: [unbalanced")
         path = f.name
     try:
-        with pytest.raises(ConfigLoadError, match="YAML inválido"):
+        with pytest.raises(ConfigLoadError, match="Invalid YAML"):
             load_config(path)
     finally:
         Path(path).unlink(missing_ok=True)
 
 
 def test_load_config_missing_required():
-    """Falta source_name."""
+    """Missing source_name fails validation."""
     with tempfile.NamedTemporaryFile(suffix=".yaml", delete=False) as f:
         f.write(b"root_table: t\nprimary_key: id\nflatten_fields: []\nexplode_fields: []")
         path = f.name
@@ -71,7 +83,7 @@ def test_load_config_missing_required():
 
 
 def test_load_config_missing_primary_key():
-    """Falta primary_key."""
+    """Missing primary_key fails validation."""
     raw = {
         "source_name": "test",
         "root_table": "t",
@@ -83,7 +95,7 @@ def test_load_config_missing_primary_key():
 
 
 def test_load_config_flatten_fields_wrong_type_string():
-    """flatten_fields como string en vez de lista."""
+    """flatten_fields as string (not list) fails validation."""
     raw = {
         "source_name": "test",
         "root_table": "t",
@@ -91,12 +103,12 @@ def test_load_config_flatten_fields_wrong_type_string():
         "flatten_fields": "customer",
         "explode_fields": [],
     }
-    with pytest.raises(ConfigValidationError, match="lista"):
+    with pytest.raises(ConfigValidationError, match="must be a list"):
         validate_config(raw)
 
 
 def test_load_config_flatten_fields_element_not_string():
-    """flatten_fields con elemento que no es string."""
+    """flatten_fields with non-string item fails validation."""
     raw = {
         "source_name": "test",
         "root_table": "t",
@@ -104,12 +116,12 @@ def test_load_config_flatten_fields_element_not_string():
         "flatten_fields": [123],
         "explode_fields": [],
     }
-    with pytest.raises(ConfigValidationError, match="string"):
+    with pytest.raises(ConfigValidationError, match="must be a string"):
         validate_config(raw)
 
 
 def test_validate_config_valid_raw():
-    """validate_config con dict válido devuelve PipelineConfig."""
+    """validate_config returns PipelineConfig for valid input."""
     raw = {
         "source_name": "test",
         "root_table": "t",
@@ -125,7 +137,7 @@ def test_validate_config_valid_raw():
 
 
 def test_load_config_output_defaults():
-    """Sin output, se usan valores por defecto."""
+    """When output block is absent, defaults are used."""
     with tempfile.NamedTemporaryFile(suffix=".yaml", delete=False) as f:
         f.write(b"""
 source_name: test

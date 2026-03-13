@@ -1,4 +1,4 @@
-"""Aplana objetos anidados en columnas (customer -> customer_id, customer_name)."""
+"""Flatten nested objects into flat columns (customer -> customer_id, customer_name)."""
 
 import logging
 from typing import Any
@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 
 
 def _flatten_dict(inner: dict[str, Any], prefix: str) -> dict[str, Any]:
-    """Le pone prefijo a cada clave (id -> customer_id)."""
+    """Prefix inner keys with the parent field name (id -> customer_id)."""
     out: dict[str, Any] = {}
     for key, value in inner.items():
         out[f"{prefix}_{key}"] = value
@@ -18,7 +18,7 @@ def flatten_record(
     record: dict[str, Any],
     flatten_fields: tuple[str, ...],
 ) -> dict[str, Any]:
-    """Expande los nested en columnas planas. Si no es dict, lo borra. No toca el original."""
+    """Expand nested dict fields into flat columns without mutating input."""
     result: dict[str, Any] = dict(record)
 
     for field in flatten_fields:
@@ -36,10 +36,10 @@ def flatten_records(
     records: list[dict[str, Any]],
     flatten_fields: tuple[str, ...],
 ) -> list[dict[str, Any]]:
-    """Flatten a todos los registros."""
+    """Apply flattening to all records."""
     if not flatten_fields:
         return [dict(r) for r in records]
 
     out = [flatten_record(r, flatten_fields) for r in records]
-    logger.info("Flatten aplicado a %d registros (%d campos)", len(out), len(flatten_fields))
+    logger.info("Flatten applied to %d records (%d fields)", len(out), len(flatten_fields))
     return out

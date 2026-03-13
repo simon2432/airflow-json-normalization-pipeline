@@ -1,4 +1,4 @@
-"""Orquesta la carga a SQLite. Usa db.load_result y respeta la config."""
+"""Orchestrate SQLite loading while honoring output config flags."""
 
 import logging
 from pathlib import Path
@@ -13,11 +13,11 @@ logger = logging.getLogger(__name__)
 def load_to_sqlite(
     result: ExplodeResult,
     config: PipelineConfig,
-    db_path: str | Path = "data/normalized.db",
+    db_path: str | Path = "sql/normalized.db",
 ) -> None:
-    """Carga root y child en SQLite. Si load_to_sqlite=False, no hace nada."""
+    """Load root and child tables to SQLite when enabled."""
     if not config.output.load_to_sqlite:
-        logger.info("load_to_sqlite deshabilitado en config, omitiendo")
+        logger.info("load_to_sqlite disabled in config, skipping")
         return
 
     conn = get_connection(db_path)

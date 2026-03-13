@@ -1,4 +1,4 @@
-"""Tests de load."""
+"""Tests for load."""
 
 from pathlib import Path
 
@@ -10,7 +10,7 @@ from src.load import load_to_sqlite
 
 
 def test_load_to_sqlite_when_enabled(tmp_path):
-    """Carga root y child cuando load_to_sqlite=True."""
+    """Loads root and child tables when load_to_sqlite=True."""
     config = PipelineConfig(
         source_name="test",
         root_table="orders",
@@ -35,7 +35,7 @@ def test_load_to_sqlite_when_enabled(tmp_path):
 
 
 def test_load_to_sqlite_when_disabled(tmp_path):
-    """No carga nada si load_to_sqlite=False."""
+    """Skips loading when load_to_sqlite=False."""
     config = PipelineConfig(
         source_name="test",
         root_table="orders",
@@ -54,7 +54,7 @@ def test_load_to_sqlite_when_disabled(tmp_path):
 
 
 def test_load_to_sqlite_idempotent(tmp_path):
-    """Segunda corrida reemplaza las tablas (replace)."""
+    """Second run replaces tables in replace mode."""
     config = PipelineConfig(
         source_name="test",
         root_table="orders",
@@ -84,7 +84,7 @@ def test_load_to_sqlite_idempotent(tmp_path):
 
 
 def test_load_integration(data_dir):
-    """Pipeline completo hasta load."""
+    """End-to-end integration test up to DB load."""
     from src.config_loader import load_config
     from src.extract import extract_records
     from src.transform import transform
@@ -95,9 +95,13 @@ def test_load_integration(data_dir):
     config = load_config("configs/ecommerce_orders.yaml")
     records = extract_records(data_dir / "raw" / "ecommerce_orders")
     result = transform(records, config)
-    v = validate_result(result, config.primary_key, config.source_name)
-
     with tempfile.TemporaryDirectory() as tmp:
+        v = validate_result(
+            result,
+            config.primary_key,
+            config.source_name,
+            rejected_dir=Path(tmp) / "rejected",
+        )
         db_path = Path(tmp) / "normalized.db"
         load_to_sqlite(v.valid, config, db_path=db_path)
 

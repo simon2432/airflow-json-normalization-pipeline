@@ -1,4 +1,4 @@
-"""Tests de write_processed."""
+"""Tests for write_processed."""
 
 import tempfile
 from pathlib import Path
@@ -10,7 +10,7 @@ from src.write_processed import write_processed_csv
 
 
 def test_write_processed_creates_root_and_child_csv(tmp_path):
-    """Escribe root y child tables como CSV en output_dir/source_name/."""
+    """Writes root and child tables as CSV files under output_dir/source_name/."""
     result = ExplodeResult(
         root_records=[
             {"order_id": 1, "customer_id": 12},
@@ -43,7 +43,7 @@ def test_write_processed_creates_root_and_child_csv(tmp_path):
 
 
 def test_write_processed_empty_child_tables(tmp_path):
-    """Si child_tables está vacío, solo escribe root."""
+    """If child_tables is empty, only root CSV is written."""
     result = ExplodeResult(
         root_records=[{"id": 1, "name": "a"}],
         child_tables={},
@@ -51,15 +51,15 @@ def test_write_processed_empty_child_tables(tmp_path):
     paths = write_processed_csv(
         result,
         root_table="events",
-        source_name="user_events",
+        source_name="events_sample",
         output_dir=tmp_path,
     )
     assert len(paths) == 1
-    assert (tmp_path / "user_events" / "events.csv").exists()
+    assert (tmp_path / "events_sample" / "events.csv").exists()
 
 
 def test_write_processed_empty_child_list_skipped(tmp_path):
-    """Child table con lista vacía no genera archivo."""
+    """Child table with empty rows list does not create a file."""
     result = ExplodeResult(
         root_records=[{"order_id": 1}],
         child_tables={"orders_items": []},
@@ -76,7 +76,7 @@ def test_write_processed_empty_child_list_skipped(tmp_path):
 
 
 def test_write_processed_integration(data_dir):
-    """Pipeline extract → transform → write con datos reales."""
+    """Extract + transform + write integration with real sample data."""
     from src.config_loader import load_config
     from src.extract import extract_records
     from src.transform import transform

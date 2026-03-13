@@ -1,4 +1,6 @@
+# Python
 __pycache__/
+**/__pycache__/
 *.py[cod]
 *$py.class
 *.so
@@ -6,25 +8,32 @@ __pycache__/
 venv/
 .venv/
 .env
-*.db
-*.sqlite
-*.log
-.idea/
-.vscode/
 *.egg-info/
 dist/
 build/
 .pytest_cache/
+.pytest_cache/**
+*.log
 
-# Generado por el pipeline
+# Pipeline outputs
 data/reports/
 data/processed/
 data/rejected/
+data/*.db
+data/*.db-*
+sql/*.db
+sql/*.db-*
+!data/raw/**
 
 # Airflow
 airflow.cfg
 airflow.db
 webserver_config.py
 logs/
+logs/**
 standalone_admin_password.txt
 *.pid
+
+# IDEs
+.idea/
+.vscode/

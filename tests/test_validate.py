@@ -1,4 +1,4 @@
-"""Tests de validate."""
+"""Tests for validate."""
 
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ from src.validate import ValidateResult, validate_result
 
 
 def test_validate_pk_null_rejected(tmp_path):
-    """Root con PK nula se rechaza."""
+    """Root row with null PK is rejected."""
     result = ExplodeResult(
         root_records=[
             {"order_id": 1, "x": 1},
@@ -32,7 +32,7 @@ def test_validate_pk_null_rejected(tmp_path):
 
 
 def test_validate_pk_duplicate_rejected(tmp_path):
-    """PK duplicada se rechaza (se queda la primera)."""
+    """Duplicate PK is rejected (first occurrence is kept)."""
     result = ExplodeResult(
         root_records=[
             {"order_id": 1, "x": 1},
@@ -54,7 +54,7 @@ def test_validate_pk_duplicate_rejected(tmp_path):
 
 
 def test_validate_parent_id_null_rejected(tmp_path):
-    """Child row con parent_id nulo se rechaza."""
+    """Child row with null parent_id is rejected."""
     result = ExplodeResult(
         root_records=[{"order_id": 1}],
         child_tables={
@@ -75,8 +75,31 @@ def test_validate_parent_id_null_rejected(tmp_path):
     assert v.rejected_child_count == 1
 
 
+def test_validate_orphan_parent_id_rejected(tmp_path):
+    """Child row with parent_id missing from valid roots is rejected."""
+    result = ExplodeResult(
+        root_records=[{"order_id": 1}],
+        child_tables={
+            "orders_items": [
+                {"parent_id": 1, "sku": "A"},
+                {"parent_id": 999, "sku": "B"},
+            ],
+        },
+    )
+    v = validate_result(
+        result,
+        primary_key="order_id",
+        source_name="test",
+        rejected_dir=tmp_path,
+    )
+    assert len(v.valid.child_tables["orders_items"]) == 1
+    assert v.rejected_child_count == 1
+    data = json.loads((tmp_path / "test" / "rejected.json").read_text(encoding="utf-8"))
+    assert data["orders_items"][0]["_rejection_reason"] == "orphan_parent_id"
+
+
 def test_validate_all_valid_no_rejected_file(tmp_path):
-    """Si todo es válido, no se crea archivo de rechazados."""
+    """When all data is valid, rejected file is not created."""
     result = ExplodeResult(
         root_records=[{"order_id": 1}, {"order_id": 2}],
         child_tables={"orders_items": [{"parent_id": 1, "sku": "A"}]},
@@ -93,11 +116,14 @@ def test_validate_all_valid_no_rejected_file(tmp_path):
 
 
 def test_validate_saves_rejected(tmp_path):
-    """Los rechazados se guardan en rejected_dir/source/rejected.json."""
+    """Rejected rows are saved under rejected_dir/source/rejected.json."""
     result = ExplodeResult(
         root_records=[{"order_id": None, "x": 1}],
         child_tables={
             "orders_items": [{"parent_id": None, "sku": "X"}],
+        },
+        rejected_child_tables={
+            "orders_items": [{"parent_id": 1, "sku": "Y", "_rejection_reason": "array_item_is_not_object"}],
         },
     )
     validate_result(
@@ -111,12 +137,12 @@ def test_validate_saves_rejected(tmp_path):
     data = json.loads(filepath.read_text(encoding="utf-8"))
     assert len(data["root"]) == 1
     assert data["root"][0]["order_id"] is None
-    assert len(data["orders_items"]) == 1
-    assert data["orders_items"][0]["parent_id"] is None
+    assert len(data["orders_items"]) == 2
+    assert any(row["parent_id"] is None for row in data["orders_items"])
 
 
 def test_validate_integration(data_dir):
-    """Pipeline con datos reales: ecommerce_orders tiene registros inválidos."""
+    """Integration run with real ecommerce data produces expected rejections."""
     from src.config_loader import load_config
     from src.extract import extract_records
     from src.transform import transform
@@ -134,7 +160,7 @@ def test_validate_integration(data_dir):
             source_name=config.source_name,
             rejected_dir=tmp,
         )
-        # orders_2026_03_02 tiene order_id: null y items no-array
+        # orders_2026_03_02 contains order_id: null and non-array items
         assert v.rejected_root_count >= 1
         assert len(v.valid.root_records) < len(result.root_records)
         assert (Path(tmp) / config.source_name / "rejected.json").exists()

@@ -1,4 +1,4 @@
-"""Tests de transform."""
+"""Tests for transform."""
 
 import pytest
 
@@ -8,7 +8,7 @@ from src.transform import transform
 
 
 def test_transform_ecommerce_orders(data_dir):
-    """Pipeline completo: extract → transform con ecommerce_orders."""
+    """End-to-end transform on ecommerce_orders sample."""
     raw_dir = data_dir / "raw" / "ecommerce_orders"
     config = load_config("configs/ecommerce_orders.yaml")
 
@@ -30,14 +30,20 @@ def test_transform_ecommerce_orders(data_dir):
     assert "sku" in child_rows[0]
 
 
-def test_transform_user_events_plain(data_dir):
-    """user_events sin flatten ni explode: pasa igual."""
-    raw_dir = data_dir / "raw" / "user_events"
-    config = load_config("configs/user_events.yaml")
+def test_transform_without_flatten_or_explode():
+    """Transform keeps records unchanged when no flatten/explode fields are configured."""
+    from src.config_loader import PipelineConfig, OutputConfig
 
-    records = extract_records(raw_dir)
+    config = PipelineConfig(
+        source_name="events",
+        root_table="events",
+        primary_key="event_id",
+        flatten_fields=(),
+        explode_fields=(),
+        output=OutputConfig(),
+    )
+    records = [{"event_id": "e1", "kind": "click"}]
     result = transform(records, config)
 
-    assert len(result.root_records) == len(records)
+    assert result.root_records == records
     assert result.child_tables == {}
-    assert "event_id" in result.root_records[0]

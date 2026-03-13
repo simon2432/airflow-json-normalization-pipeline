@@ -1,4 +1,4 @@
-"""Lee y valida los YAML de configuración."""
+"""Load and validate pipeline YAML configuration files."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,25 +12,25 @@ class ConfigError(Exception):
 
 
 class ConfigLoadError(ConfigError):
-    """No se pudo leer o parsear el archivo."""
+    """Raised when a config file cannot be read or parsed."""
     pass
 
 
 class ConfigValidationError(ConfigError):
-    """El YAML no tiene la forma esperada."""
+    """Raised when config content does not match the expected schema."""
     pass
 
 
 @dataclass(frozen=True)
 class OutputConfig:
-    """Opciones: escribir CSV procesado y cargar en SQLite."""
+    """Output toggles for processed CSV and SQLite load."""
     write_processed_csv: bool = True
     load_to_sqlite: bool = True
 
 
 @dataclass(frozen=True)
 class PipelineConfig:
-    """Define la fuente, tabla root, PK y qué flattenear/explotar."""
+    """Pipeline contract for source, root table, PK, flatten, and explode fields."""
     source_name: str
     root_table: str
     primary_key: str
@@ -47,7 +47,7 @@ def _validate_required(raw: dict[str, Any]) -> None:
     missing = [k for k in _REQUIRED_KEYS if k not in raw]
     if missing:
         raise ConfigValidationError(
-            f"Faltan campos obligatorios: {', '.join(missing)}"
+            f"Missing required fields: {', '.join(missing)}"
         )
 
 
@@ -56,21 +56,21 @@ def _validate_types(raw: dict[str, Any]) -> None:
         val = raw.get(key)
         if not isinstance(val, str):
             raise ConfigValidationError(
-                f"'{key}' debe ser un string, se recibió: {type(val).__name__}"
+                f"'{key}' must be a string, got: {type(val).__name__}"
             )
         if not val.strip():
-            raise ConfigValidationError(f"'{key}' no puede estar vacío")
+            raise ConfigValidationError(f"'{key}' cannot be empty")
 
     for key in _LIST_KEYS:
         val = raw.get(key, [])
         if not isinstance(val, list):
             raise ConfigValidationError(
-                f"'{key}' debe ser una lista, se recibió: {type(val).__name__}"
+                f"'{key}' must be a list, got: {type(val).__name__}"
             )
         for i, item in enumerate(val):
             if not isinstance(item, str):
                 raise ConfigValidationError(
-                    f"'{key}[{i}]' debe ser un string, se recibió: {type(item).__name__}"
+                    f"'{key}[{i}]' must be a string, got: {type(item).__name__}"
                 )
 
 
@@ -81,7 +81,7 @@ def _parse_output(raw: dict[str, Any]) -> OutputConfig:
 
     if not isinstance(out, dict):
         raise ConfigValidationError(
-            "'output' debe ser un objeto, se recibió: "
+            "'output' must be an object, got: "
             f"{type(out).__name__}"
         )
 
@@ -90,11 +90,11 @@ def _parse_output(raw: dict[str, Any]) -> OutputConfig:
 
     if not isinstance(write_csv, bool):
         raise ConfigValidationError(
-            "'output.write_processed_csv' debe ser bool"
+            "'output.write_processed_csv' must be a bool"
         )
     if not isinstance(load_db, bool):
         raise ConfigValidationError(
-            "'output.load_to_sqlite' debe ser bool"
+            "'output.load_to_sqlite' must be a bool"
         )
 
     return OutputConfig(
@@ -120,35 +120,35 @@ def _raw_to_config(raw: dict[str, Any]) -> PipelineConfig:
 
 
 def validate_config(raw: dict[str, Any]) -> PipelineConfig:
-    """Valida el dict y lo convierte en PipelineConfig."""
+    """Validate a raw config dictionary and return a `PipelineConfig`."""
     if not isinstance(raw, dict):
         raise ConfigValidationError(
-            f"Se esperaba un dict, se recibió: {type(raw).__name__}"
+            f"Expected a dict, got: {type(raw).__name__}"
         )
     return _raw_to_config(raw)
 
 
 def load_config(config_path: str | Path) -> PipelineConfig:
-    """Abre el YAML, lo valida y devuelve la config."""
+    """Read YAML config from disk, validate it, and return a `PipelineConfig`."""
     path = Path(config_path)
     if not path.exists():
-        raise ConfigLoadError(f"Archivo no encontrado: {path}")
+        raise ConfigLoadError(f"File not found: {path}")
 
     try:
         content = path.read_text(encoding="utf-8")
     except OSError as e:
-        raise ConfigLoadError(f"No se pudo leer el archivo: {e}")
+        raise ConfigLoadError(f"Could not read file: {e}")
 
     try:
         raw = yaml.safe_load(content)
     except yaml.YAMLError as e:
-        raise ConfigLoadError(f"YAML inválido: {e}")
+        raise ConfigLoadError(f"Invalid YAML: {e}")
 
     if raw is None:
         raw = {}
     if not isinstance(raw, dict):
         raise ConfigValidationError(
-            f"La raíz del YAML debe ser un objeto, se recibió: "
+            f"YAML root must be an object, got: "
             f"{type(raw).__name__}"
         )
 

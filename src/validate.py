@@ -1,4 +1,4 @@
-"""Valida el resultado: PK no nula/única, parent_id en hijos. Rechazados a data/rejected/."""
+"""Validate PK uniqueness and child parent links. Save rejected rows to disk."""
 
 import json
 import logging
@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class ValidateResult:
-    """Lo que pasa validación y cuántos se rechazaron."""
+    """Validated payload plus rejection counters."""
 
     valid: ExplodeResult
     rejected_root_count: int
@@ -26,7 +26,7 @@ def validate_result(
     source_name: str,
     rejected_dir: str | Path = "data/rejected",
 ) -> ValidateResult:
-    """Filtra por PK y parent_id. Los que fallan van a rejected.json."""
+    """Filter invalid rows and persist rejected payloads to `rejected.json`."""
     valid_root: list[dict[str, Any]] = []
     rejected_root: list[dict[str, Any]] = []
     seen_pk: set[Any] = set()
@@ -46,13 +46,17 @@ def validate_result(
     rejected_children: dict[str, list[dict[str, Any]]] = {}
     total_rejected_children = 0
 
+    valid_parent_ids = {record.get(primary_key) for record in valid_root}
+
     for table_name, rows in result.child_tables.items():
         valid: list[dict[str, Any]] = []
-        rejected: list[dict[str, Any]] = []
+        rejected: list[dict[str, Any]] = list(result.rejected_child_tables.get(table_name, []))
         for row in rows:
             parent_id = row.get("parent_id")
             if parent_id is None:
                 rejected.append(row)
+            elif parent_id not in valid_parent_ids:
+                rejected.append({**row, "_rejection_reason": "orphan_parent_id"})
             else:
                 valid.append(row)
         valid_children[table_name] = valid
@@ -69,12 +73,12 @@ def validate_result(
 
     if result.root_records and len(rejected_root) == len(result.root_records):
         logger.warning(
-            "Todos los registros root fueron rechazados (input tenía %d)",
+            "All root records were rejected (input had %d)",
             len(result.root_records),
         )
 
     logger.info(
-        "Validación: %d root válidos, %d rechazados; %d child rechazados",
+        "Validation: %d valid roots, %d rejected roots, %d rejected child rows",
         len(valid_root),
         len(rejected_root),
         total_rejected_children,
@@ -93,7 +97,7 @@ def _save_rejected(
     source_name: str,
     rejected_dir: Path,
 ) -> None:
-    """Guarda los rechazados en rejected.json."""
+    """Save rejected rows to `rejected.json`."""
     base = rejected_dir / source_name
     base.mkdir(parents=True, exist_ok=True)
 
@@ -106,4 +110,4 @@ def _save_rejected(
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2, ensure_ascii=False)
 
-    logger.info("Rechazados guardados en %s", filepath)
+    logger.info("Rejected rows saved to %s", filepath)

@@ -1,4 +1,4 @@
-"""Tests de db."""
+"""Tests for db."""
 
 from pathlib import Path
 
@@ -14,7 +14,7 @@ from src.explode import ExplodeResult
 
 
 def test_get_connection_creates_db(tmp_path):
-    """Crea el archivo y directorio si no existen."""
+    """Connection helper creates DB file and parent directory if missing."""
     db = tmp_path / "nested" / "data.db"
     conn = get_connection(db)
     conn.execute("SELECT 1")
@@ -23,7 +23,7 @@ def test_get_connection_creates_db(tmp_path):
 
 
 def test_create_table_from_records(tmp_path):
-    """Crea tabla con columnas inferidas."""
+    """Create table from inferred columns and insert rows."""
     conn = get_connection(tmp_path / "test.db")
     records = [
         {"id": 1, "name": "a"},
@@ -41,7 +41,7 @@ def test_create_table_from_records(tmp_path):
 
 
 def test_insert_records_empty_returns_zero(tmp_path):
-    """insert_records con lista vacía devuelve 0."""
+    """insert_records returns 0 for empty input."""
     conn = get_connection(tmp_path / "test.db")
     conn.execute("CREATE TABLE t (id INTEGER)")
     n = insert_records(conn, "t", [])
@@ -50,7 +50,7 @@ def test_insert_records_empty_returns_zero(tmp_path):
 
 
 def test_load_result_root_and_children(tmp_path):
-    """load_result crea root y child tables."""
+    """load_result creates and fills root and child tables."""
     conn = get_connection(tmp_path / "test.db")
     result = ExplodeResult(
         root_records=[
@@ -81,7 +81,7 @@ def test_load_result_root_and_children(tmp_path):
 
 
 def test_load_result_empty_child_skipped(tmp_path):
-    """Child table con lista vacía no crea tabla."""
+    """Child table with empty rows does not create a table."""
     conn = get_connection(tmp_path / "test.db")
     result = ExplodeResult(
         root_records=[{"id": 1}],
@@ -100,8 +100,34 @@ def test_load_result_empty_child_skipped(tmp_path):
     conn2.close()
 
 
+def test_create_table_append_requires_existing_table(tmp_path):
+    """append mode fails if the destination table does not exist."""
+    conn = get_connection(tmp_path / "append.db")
+    with pytest.raises(ValueError):
+        create_table_from_records(
+            conn,
+            "orders",
+            [{"order_id": 1, "total": 10}],
+            if_exists="append",
+        )
+    conn.close()
+
+
+def test_create_table_sanitized_column_collisions(tmp_path):
+    """Sanitized column name collisions are made unique."""
+    conn = get_connection(tmp_path / "collision.db")
+    records = [{"a-b": 1, "ab": 2}]
+    create_table_from_records(conn, "t", records, if_exists="replace")
+    insert_records(conn, "t", records)
+    conn.commit()
+    cols = conn.execute('PRAGMA table_info("t")').fetchall()
+    names = [c["name"] for c in cols]
+    assert names == ["ab", "ab_2"]
+    conn.close()
+
+
 def test_load_result_integration(data_dir):
-    """Pipeline extract → transform → validate → load."""
+    """Extract -> transform -> validate -> load integration test."""
     from src.config_loader import load_config
     from src.extract import extract_records
     from src.transform import transform
@@ -112,9 +138,13 @@ def test_load_result_integration(data_dir):
     config = load_config("configs/ecommerce_orders.yaml")
     records = extract_records(data_dir / "raw" / "ecommerce_orders")
     result = transform(records, config)
-    v = validate_result(result, config.primary_key, config.source_name)
-
     with tempfile.TemporaryDirectory() as tmp:
+        v = validate_result(
+            result,
+            config.primary_key,
+            config.source_name,
+            rejected_dir=Path(tmp) / "rejected",
+        )
         db_path = Path(tmp) / "normalized.db"
         conn = get_connection(db_path)
         load_result(conn, v.valid, root_table=config.root_table)

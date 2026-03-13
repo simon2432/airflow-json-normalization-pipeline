@@ -1,4 +1,4 @@
-"""Tests de report."""
+"""Tests for report."""
 
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ from src.report import generate_run_report
 
 
 def test_generate_run_report_creates_file(tmp_path):
-    """Guarda el JSON en run_report_{source}.json."""
+    """Writes JSON report to run_report_{source}.json."""
     result = ExplodeResult(
         root_records=[{"order_id": 1, "total": 99}],
         child_tables={"orders_items": [{"parent_id": 1, "sku": "A", "qty": 2}]},
@@ -31,6 +31,8 @@ def test_generate_run_report_creates_file(tmp_path):
     assert data["file_count"] == 2
     assert data["input_record_count"] == 5
     assert data["root_output_count"] == 1
+    assert data["rejected_root_count"] == 0
+    assert data["rejected_child_count"] == 0
     assert data["root_table"] == "orders"
     assert data["child_row_counts"] == {"orders_items": 1}
     assert "order_id" in data["root_columns"]
@@ -39,7 +41,7 @@ def test_generate_run_report_creates_file(tmp_path):
 
 
 def test_generate_run_report_empty_result(tmp_path):
-    """Funciona con result vacío."""
+    """Works with an empty result payload."""
     result = ExplodeResult(root_records=[], child_tables={})
     path = generate_run_report(
         source_name="empty",
@@ -56,7 +58,7 @@ def test_generate_run_report_empty_result(tmp_path):
 
 
 def test_generate_run_report_integration(data_dir):
-    """Pipeline completo hasta report."""
+    """End-to-end integration test up to report generation."""
     from src.config_loader import load_config
     from src.extract import extract_records
     from src.transform import transform
@@ -69,18 +71,28 @@ def test_generate_run_report_integration(data_dir):
     file_count = len(list(raw_dir.glob("*.json")))
     records = extract_records(raw_dir)
     result = transform(records, config)
-    v = validate_result(result, config.primary_key, config.source_name)
-
-    with tempfile.TemporaryDirectory() as tmp:
-        path = generate_run_report(
-            source_name=config.source_name,
-            file_count=file_count,
-            input_record_count=len(records),
-            result=v.valid,
-            root_table=config.root_table,
-            reports_dir=tmp,
+    with tempfile.TemporaryDirectory() as rej:
+        v = validate_result(
+            result,
+            config.primary_key,
+            config.source_name,
+            rejected_dir=Path(rej),
         )
-        data = json.loads(path.read_text(encoding="utf-8"))
-        assert data["input_record_count"] == len(records)
-        assert data["root_output_count"] == len(v.valid.root_records)
-        assert "orders_items" in data["child_row_counts"]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = generate_run_report(
+                source_name=config.source_name,
+                file_count=file_count,
+                input_record_count=len(records),
+                result=v.valid,
+                root_table=config.root_table,
+                rejected_root_count=v.rejected_root_count,
+                rejected_child_count=v.rejected_child_count,
+                reports_dir=tmp,
+            )
+            data = json.loads(path.read_text(encoding="utf-8"))
+            assert data["input_record_count"] == len(records)
+            assert data["root_output_count"] == len(v.valid.root_records)
+            assert data["rejected_root_count"] == v.rejected_root_count
+            assert data["rejected_child_count"] == v.rejected_child_count
+            assert "orders_items" in data["child_row_counts"]
